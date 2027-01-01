@@ -34,14 +34,14 @@ jobs:
       - name: Build RBZ
         run: |
           mkdir -p dist
-          zip -r dist/TKNT_Tooi-1.1.1.rbz TKNT_Tooi.rb TKNT_Tooi
-          unzip -t dist/TKNT_Tooi-1.1.1.rbz
-          sha256sum dist/TKNT_Tooi-1.1.1.rbz | tee dist/SHA256SUMS.txt
+          zip -r dist/TKNT_Tooi-1.1.2.rbz TKNT_Tooi.rb TKNT_Tooi
+          unzip -t dist/TKNT_Tooi-1.1.2.rbz
+          sha256sum dist/TKNT_Tooi-1.1.2.rbz | tee dist/SHA256SUMS.txt
       - name: Upload RBZ artifact
         uses: actions/upload-artifact@v4
         with:
-          name: TKNT_Tooi-1.1.1-RBZ
+          name: TKNT_Tooi-1.1.2-RBZ
           path: |
-            dist/TKNT_Tooi-1.1.1.rbz
+            dist/TKNT_Tooi-1.1.2.rbz
             dist/SHA256SUMS.txt
           if-no-files-found: error
