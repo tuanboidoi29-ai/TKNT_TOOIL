@@ -1,6 +1,10 @@
 {
-  "version": "1.0.0",
+  "version": "1.1.1",
   "channel": "stable",
+  "core": {
+    "version": "1.1.1",
+    "install": "https://github.com/tuanboidoi29-ai/TKNT_TOOIL/releases/latest"
+  },
   "modules": [
     {
       "file": "thong_tin_he_thong.rb",
