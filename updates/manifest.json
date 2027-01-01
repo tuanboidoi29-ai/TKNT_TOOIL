@@ -1,8 +1,8 @@
 {
-  "version": "1.1.1",
+  "version": "1.1.2",
   "channel": "stable",
   "core": {
-    "version": "1.1.1",
+    "version": "1.1.2",
     "install": "https://github.com/tuanboidoi29-ai/TKNT_TOOIL/releases/latest"
   },
   "modules": [
@@ -14,7 +14,7 @@
     {
       "file": "ve_van.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TKNT_TOOIL/main/TKNT_Tooi/modules/ve_van.rb",
-      "sha256": "976af803966761db89b286949d1c7334a493f4fecbe045d3cbe61091ed777fbb"
+      "sha256": "affa23bcfa2f1b083d0bbcd9b9f0135490ed335e596aa4603e7391443acc1134"
     }
   ]
 }
