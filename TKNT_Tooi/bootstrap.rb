@@ -130,7 +130,7 @@ module TKNT
         manifest['modules'].each do |item|
           next unless item.is_a?(Hash)
           filename, url, expected = item.values_at('file', 'url', 'sha256').map(&:to_s)
-          next unless filename.match?(/\A[a-zA-Z0-9_-]+\.rb\z/)
+          next unless filename.match?(/\A[\p{L}\p{N}_-]+\.rb\z/u)
           next unless url.start_with?('https://raw.githubusercontent.com/tuanboidoi29-ai/TKNT_TOOIL/')
           next unless expected.match?(/\A[0-9a-f]{64}\z/i)
           target = File.join(MODULES_DIR, filename)

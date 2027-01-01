@@ -3,9 +3,9 @@
   "channel": "stable",
   "modules": [
     {
-      "file": "system_info.rb",
-      "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TKNT_TOOIL/main/TKNT_Tooi/modules/system_info.rb",
-      "sha256": "9fee043b721b1c72d5691fb8b043da1bab95588d1ccc6c821935e18cafbf2d60"
+      "file": "thong_tin_he_thong.rb",
+      "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TKNT_TOOIL/main/TKNT_Tooi/modules/thong_tin_he_thong.rb",
+      "sha256": "7fd606af69e327e5c054c9317b5135a6d0596283971fda7fea1ef9b793c1c656"
     }
   ]
 }
