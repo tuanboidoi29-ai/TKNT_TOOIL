@@ -9,14 +9,29 @@ h1{font-size:21px;margin:0}small{color:#a4b8c7}main{padding:22px;max-width:1100p
 .actions{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:22px}
 button{border:1px solid #466078;background:#294256;color:#f0f7fc;padding:10px 14px;border-radius:9px;cursor:pointer}
 button:hover{background:#365b78}.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px}
+.tool{min-height:132px;background:#1b2d3b;border:1px solid #3b5264;border-radius:13px;padding:16px;text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px}
+.tool img{width:42px;height:42px;object-fit:contain}.tool strong{font-size:14px}.tool span{font-size:11px;color:#9db1c0}
 .empty{padding:28px;color:#a4b8c7;border:1px dashed #466078;border-radius:12px;text-align:center}
 footer{padding:18px 24px;color:#8299aa;font-size:12px}
 </style></head><body>
 <header><div class="logo">TK</div><div><h1>TKNT_Tooi</h1><small>Bo cong cu SketchUp · Trung tam chuc nang</small></div></header>
-<main><div class="actions"><button onclick="checkUpdate()">↻ Kiem tra cap nhat</button></div>
-<section id="tools" class="grid"><div class="empty">Chua co module cong cu. Chuc nang se duoc bo sung doc lap trong thu muc modules.</div></section></main>
+<main><div class="actions"><button onclick="checkUpdate()">↻ Kiểm tra cập nhật</button></div>
+<section id="tools" class="grid"><div class="empty">Chưa có chức năng. Các công cụ mới sẽ xuất hiện tại đây.</div></section></main>
 <footer>TKNT_Tooi · HTML Dialog</footer>
 <script>
-function checkUpdate(){if(window.sketchup&&sketchup.tknt_update_check)sketchup.tknt_update_check();}
-if(window.sketchup&&sketchup.tknt_ready)sketchup.tknt_ready();
+window.TKNT={
+ render(items){
+  const root=document.getElementById('tools');root.replaceChildren();
+  if(!items||!items.length){const e=document.createElement('div');e.className='empty';e.textContent='Chưa có chức năng. Hãy thêm module vào hệ thống.';root.appendChild(e);return;}
+  items.forEach(t=>{
+   const b=document.createElement('button');b.className='tool';b.type='button';
+   if(t.icon){const img=document.createElement('img');img.src='file:///'+String(t.icon).replace(/\\/g,'/');img.alt='';b.appendChild(img);}
+   const name=document.createElement('strong');name.textContent=t.title;b.appendChild(name);
+   const cat=document.createElement('span');cat.textContent=t.category||'Chung';b.appendChild(cat);
+   b.title=t.tooltip||t.title;b.addEventListener('click',()=>{if(window.sketchup)sketchup.tknt_run_tool(t.id);});root.appendChild(b);
+  });
+ }
+};
+function checkUpdate(){if(window.sketchup)sketchup.tknt_update_check();}
+if(window.sketchup)sketchup.tknt_ready();
 </script></body></html>

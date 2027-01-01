@@ -14,13 +14,45 @@ module TKNT
     ICON_DIR = File.join(ROOT, 'icons').freeze
     UPDATE_MANIFEST = 'https://raw.githubusercontent.com/tuanboidoi29-ai/TKNT_TOOIL/main/updates/manifest.json'.freeze
     CORE_VERSION = '1.0.0'.freeze
-    @commands = {}
+    @commands ||= {}
+    @tools ||= {}
 
     class << self
       def log(message)
         puts("[TKNT_Tooi] #{message}")
       rescue StandardError
         nil
+      end
+
+      def register_tool(id:, title:, icon:, tooltip: nil, category: 'Chung', &block)
+        key = id.to_s
+        raise ArgumentError, 'Tool id is required' if key.empty?
+        command = UI::Command.new(title.to_s, &(block || proc {}))
+        command.tooltip = tooltip || title.to_s
+        command.status_bar_text = tooltip || title.to_s
+        command.small_icon = icon if icon && File.file?(icon)
+        command.large_icon = icon if icon && File.file?(icon)
+        @commands[key] = command
+        @tools[key] = { 'id' => key, 'title' => title.to_s, 'icon' => icon.to_s,
+                        'tooltip' => (tooltip || title).to_s, 'category' => category.to_s }
+        refresh_home if @home_dialog && @home_dialog.visible?
+        command
+      end
+
+      def tools_payload
+        JSON.generate(@tools.values)
+      end
+
+      def refresh_home
+        return unless @home_dialog
+        @home_dialog.execute_script("window.TKNT && window.TKNT.render(#{tools_payload});")
+      rescue StandardError => e
+        log("UI refresh: #{e.message}")
+      end
+
+      def run_tool(id)
+        command = @commands[id.to_s]
+        command ? command.call : log("Tool not found: #{id}")
       end
 
       def load_modules
@@ -36,6 +68,7 @@ module TKNT
       def open_home
         ensure_home_dialog
         @home_dialog.show
+        refresh_home
       end
 
       def ensure_home_dialog
@@ -46,18 +79,9 @@ module TKNT
           min_width: 640, min_height: 480, style: UI::HtmlDialog::STYLE_DIALOG
         )
         @home_dialog.set_file(File.join(UI_DIR, 'index.html'))
-        @home_dialog.add_action_callback('tknt_ready') { |_ctx| log('HTML ready') }
+        @home_dialog.add_action_callback('tknt_ready') { |_ctx| refresh_home }
+        @home_dialog.add_action_callback('tknt_run_tool') { |_ctx, id| run_tool(id) }
         @home_dialog.add_action_callback('tknt_update_check') { |_ctx| check_updates(true) }
-      end
-
-      def register_tool(id:, title:, icon:, tooltip: nil, &block)
-        command = UI::Command.new(title, &block)
-        command.tooltip = tooltip || title
-        command.status_bar_text = tooltip || title
-        command.small_icon = icon if File.file?(icon)
-        command.large_icon = icon if File.file?(icon)
-        @commands[id.to_s] = command
-        command
       end
 
       def install_toolbar
@@ -69,9 +93,9 @@ module TKNT
           command.small_icon = icon
           command.large_icon = icon
         end
-        toolbar = UI::Toolbar.new('TKNT_Tooi')
-        toolbar.add_item(command)
-        toolbar.restore
+        @toolbar = UI::Toolbar.new('TKNT_Tooi')
+        @toolbar.add_item(command)
+        @toolbar.restore
         UI.menu('Extensions').add_item(command)
         @toolbar_installed = true
       end
@@ -79,7 +103,8 @@ module TKNT
       def fetch_bytes(url, redirects = 0)
         raise 'Too many redirects' if redirects > 3
         uri = URI.parse(url)
-        response = Net::HTTP.start(uri.host, uri.port, use_ssl: uri.scheme == 'https',
+        raise 'HTTPS required' unless uri.scheme == 'https'
+        response = Net::HTTP.start(uri.host, uri.port, use_ssl: true,
                                    open_timeout: 8, read_timeout: 15) { |http| http.get(uri.request_uri) }
         return response.body if response.is_a?(Net::HTTPSuccess)
         return fetch_bytes(URI.join(url, response['location']).to_s, redirects + 1) if response.is_a?(Net::HTTPRedirection) && response['location']
@@ -87,8 +112,8 @@ module TKNT
       end
 
       def check_updates(show_message = false)
-        manifest_raw = fetch_bytes(UPDATE_MANIFEST)
-        manifest = manifest_raw && JSON.parse(manifest_raw)
+        raw = fetch_bytes(UPDATE_MANIFEST)
+        manifest = raw && JSON.parse(raw)
         raise 'Manifest khong hop le' unless manifest.is_a?(Hash) && manifest['modules'].is_a?(Array)
         changed = 0
         manifest['modules'].each do |item|
@@ -107,7 +132,7 @@ module TKNT
           File.rename(temp, target)
           changed += 1
         rescue StandardError => e
-          log("Update module failed: #{e.message}")
+          log("Module update failed: #{e.message}")
         end
         reload_modules if changed.positive?
         UI.messagebox(changed.positive? ? "Da cap nhat #{changed} module." : 'Khong co module moi.') if show_message
@@ -119,13 +144,10 @@ module TKNT
       end
 
       def reload_modules
-        Dir.glob(File.join(MODULES_DIR, '*.rb')).sort.each do |file|
-          begin
-            load file
-          rescue StandardError => e
-            log("Hot reload failed #{File.basename(file)}: #{e.message}")
-          end
-        end
+        @commands.clear
+        @tools.clear
+        load_modules
+        refresh_home
         true
       end
     end
