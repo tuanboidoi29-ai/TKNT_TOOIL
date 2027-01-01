@@ -26,7 +26,7 @@ module TKNT
         nil
       end
 
-      def register_tool(id:, title:, icon:, tooltip: nil, category: 'Chung', &block)
+      def register_tool(id:, title:, icon:, tooltip: nil, category: 'Chung', settings: 'Mở công cụ để cấu hình', &block)
         key = id.to_s
         raise ArgumentError, 'Tool id is required' if key.empty?
         raise ArgumentError, 'Tool handler block is required' unless block
@@ -37,14 +37,26 @@ module TKNT
         command.large_icon = icon if icon && File.file?(icon)
         @commands[key] = command
         @handlers[key] = block
+        install_tool_command(command)
         icon_data = nil
         if icon && File.file?(icon)
           icon_data = "data:image/png;base64,#{Base64.strict_encode64(File.binread(icon))}"
         end
-        @tools[key] = { 'id' => key, 'title' => title.to_s, 'icon_data' => icon_data,
-                        'tooltip' => (tooltip || title).to_s, 'category' => category.to_s }
+        @tools[key] = { 'id' => key, 'title' => title.to_s,
+                        'settings' => settings.to_s, 'category' => category.to_s }
         refresh_home if @home_dialog && @home_dialog.visible?
         command
+      end
+
+      def install_tool_command(command)
+        @toolbars ||= {}
+        return if @toolbars[command.menu_text]
+        @tool_toolbar ||= UI::Toolbar.new('TKNT_Tooi - Công cụ')
+        @tool_toolbar.add_item(command)
+        @tool_toolbar.show
+        @toolbars[command.menu_text] = true
+      rescue StandardError => e
+        log("Toolbar tool install: #{e.message}")
       end
 
       def tools_payload
