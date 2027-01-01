@@ -1,15 +1,15 @@
 # TKNT_Tooi
 
-Bo khung extension SketchUp TKNT_Tooi.
+Khung extension SketchUp TKNT_Tooi.
 
-## Cai dat
-Nen cau truc repository thanh goi RBZ theo chuan SketchUp Extension va cai qua Extension Manager.
+## Cai dat va phat trien
+- Extension entrypoint: `TKNT_Tooi.rb`
+- Bootstrap co dinh: `TKNT_Tooi/bootstrap.rb`
+- Giao dien HTML: `TKNT_Tooi/ui/index.html`
+- Module chuc nang: `TKNT_Tooi/modules/`
+- Icon: `TKNT_Tooi/icons/`
+- Manifest cap nhat: `updates/manifest.json`
 
-## Cap nhat
-Manifest module nam tai updates/manifest.json. Moi module khai bao ten file, URL raw GitHub
-va SHA-256. Bootstrap chi cap nhat file Ruby trong modules/; file entrypoint/bootstrap va
-giao dien cai dat co dinh khong bi ghi de boi cap nhat module.
+Bootstrap va entrypoint la phan loi co dinh; cap nhat module chi duoc phep thay doi file Ruby trong modules. Moi module trong manifest phai co URL raw.githubusercontent.com thuoc repo nay va SHA-256 trung khop.
 
-## Luu y
-Hot reload nap lai module Ruby moi; khong the thay the an toan tat ca trang thai dang chay
-cua SketchUp. Module can tu quan ly callback/observer va tranh dang ky lap.
+Hot reload chi nap lai cac module Ruby da cap nhat. Cac module phai tu quan ly callback/observer va khong dang ky lap; mot so thay doi co the can khoi dong lai SketchUp.
