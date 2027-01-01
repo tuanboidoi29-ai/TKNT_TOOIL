@@ -14,7 +14,7 @@ module TKNT
     UI_DIR = File.join(ROOT, 'ui').freeze
     ICON_DIR = File.join(ROOT, 'icons').freeze
     UPDATE_MANIFEST = 'https://raw.githubusercontent.com/tuanboidoi29-ai/TKNT_TOOIL/main/updates/manifest.json'.freeze
-    CORE_VERSION = '1.1.2'.freeze
+    CORE_VERSION = '1.1.3'.freeze
     @commands ||= {}
     @handlers ||= {}
     @tools ||= {}
@@ -26,7 +26,7 @@ module TKNT
         nil
       end
 
-      def register_tool(id:, title:, icon:, tooltip: nil, category: 'Chung', settings: 'Mở công cụ để cấu hình', &block)
+      def register_tool(id:, title:, icon:, tooltip: nil, category: 'Chung', settings: {}, &block)
         key = id.to_s
         raise ArgumentError, 'Tool id is required' if key.empty?
         raise ArgumentError, 'Tool handler block is required' unless block
@@ -43,7 +43,7 @@ module TKNT
           icon_data = "data:image/png;base64,#{Base64.strict_encode64(File.binread(icon))}"
         end
         @tools[key] = { 'id' => key, 'title' => title.to_s,
-                        'settings' => settings.to_s, 'category' => category.to_s }
+                        'settings' => settings, 'category' => category.to_s }
         refresh_home if @home_dialog && @home_dialog.visible?
         command
       end
@@ -57,6 +57,23 @@ module TKNT
         @toolbars[command.menu_text] = true
       rescue StandardError => e
         log("Toolbar tool install: #{e.message}")
+      end
+
+      def save_tool_setting(id, key, value)
+        tool = @tools[id.to_s]
+        definition = tool && tool['settings'][key.to_s]
+        return false unless definition
+        type = definition['type'].to_s
+        parsed = type == 'number' ? Float(value) : value.to_s
+        min = definition['min']
+        max = definition['max']
+        raise 'Giá trị ngoài giới hạn cho phép.' if type == 'number' && ((min && parsed < min.to_f) || (max && parsed > max.to_f))
+        Sketchup.write_default('TKNT_Tooi', "#{id}.#{key}", parsed)
+        refresh_home
+        true
+      rescue StandardError => e
+        UI.messagebox("Không lưu được thông số: #{e.message}")
+        false
       end
 
       def tools_payload
@@ -105,6 +122,7 @@ module TKNT
         @home_dialog.add_action_callback('tknt_ready') { |_ctx| refresh_home }
         @home_dialog.add_action_callback('tknt_run_tool') { |_ctx, id| run_tool(id) }
         @home_dialog.add_action_callback('tknt_update_check') { |_ctx| check_updates(true) }
+        @home_dialog.add_action_callback('tknt_save_setting') { |_ctx, id, key, value| save_tool_setting(id, key, value) }
       end
 
       def install_toolbar
