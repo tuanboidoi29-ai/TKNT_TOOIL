@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TKNT_Tooi</title>
+<style>
+:root{font-family:Segoe UI,Arial,sans-serif;color:#e9eef5;background:#111821}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(145deg,#111821,#1b2935);min-height:100vh}
+header{display:flex;align-items:center;gap:14px;padding:20px 24px;border-bottom:1px solid #344454;background:#18232e}
+.logo{width:48px;height:48px;border-radius:12px;background:#263d50;display:grid;place-items:center;font-weight:800;color:#8dd5ff}
+h1{font-size:21px;margin:0}small{color:#9eb0bf}
+main{padding:22px;max-width:1100px;margin:auto}.toolbar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:22px}
+button{border:1px solid #405466;background:#263746;color:#eff7ff;padding:10px 14px;border-radius:9px;cursor:pointer}
+button:hover{background:#31516a}.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px}
+.tool{min-height:132px;background:#1b2a36;border:1px solid #344958;border-radius:13px;padding:16px;text-align:center}
+.tool img{width:42px;height:42px;object-fit:contain;margin-bottom:9px}.tool strong{display:block;font-size:14px}
+.empty{padding:28px;color:#9eb0bf;border:1px dashed #405466;border-radius:12px;text-align:center}
+footer{padding:18px 24px;color:#8094a5;font-size:12px}
+</style>
+</head>
+<body>
+<header><div class="logo">TK</div><div><h1>TKNT_Tooi</h1><small>Bộ công cụ SketchUp · Trung tâm chức năng</small></div></header>
+<main>
+<div class="toolbar">
+<button onclick="checkUpdate()">↻ Kiểm tra cập nhật</button>
+<button onclick="sketchup.openPreferences()">⚙ Cài đặt SketchUp</button>
+</div>
+<section id="tools" class="grid"><div class="empty">Chưa có module chức năng. Các công cụ sẽ được bổ sung độc lập tại thư mục modules.</div></section>
+</main>
+<footer>TKNT_Tooi · Giao diện HTML chạy trong SketchUp HtmlDialog</footer>
+<script>
+function checkUpdate(){if(window.sketchup&&sketchup.tknt_update_check)sketchup.tknt_update_check();}
+if(window.sketchup&&sketchup.tknt_ready)sketchup.tknt_ready();
+</script>
+</body></html>
