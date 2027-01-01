@@ -1,5 +1,11 @@
 {
   "version": "1.0.0",
   "channel": "stable",
-  "modules": []
+  "modules": [
+    {
+      "file": "system_info.rb",
+      "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TKNT_TOOIL/main/TKNT_Tooi/modules/system_info.rb",
+      "sha256": "9fee043b721b1c72d5691fb8b043da1bab95588d1ccc6c821935e18cafbf2d60"
+    }
+  ]
 }

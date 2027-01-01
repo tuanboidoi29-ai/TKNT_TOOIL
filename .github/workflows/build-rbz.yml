@@ -16,11 +16,17 @@ jobs:
   package:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - name: Checkout main branch
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - name: Set up Ruby
+        uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: '3.2'
       - name: Check Ruby syntax
         run: |
-          sudo apt-get update
-          sudo apt-get install -y ruby
           ruby -c TKNT_Tooi.rb
           ruby -c TKNT_Tooi/bootstrap.rb
           find TKNT_Tooi/modules -name '*.rb' -print0 | xargs -0 -r -n1 ruby -c
@@ -28,10 +34,13 @@ jobs:
         run: |
           mkdir -p dist
           zip -r dist/TKNT_Tooi-1.0.0.rbz TKNT_Tooi.rb TKNT_Tooi
-          unzip -l dist/TKNT_Tooi-1.0.0.rbz
+          unzip -t dist/TKNT_Tooi-1.0.0.rbz
+          sha256sum dist/TKNT_Tooi-1.0.0.rbz | tee dist/SHA256SUMS.txt
       - name: Upload RBZ artifact
         uses: actions/upload-artifact@v4
         with:
           name: TKNT_Tooi-RBZ
-          path: dist/TKNT_Tooi-1.0.0.rbz
+          path: |
+            dist/TKNT_Tooi-1.0.0.rbz
+            dist/SHA256SUMS.txt
           if-no-files-found: error
