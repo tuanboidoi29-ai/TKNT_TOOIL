@@ -14,7 +14,7 @@ module TKNT
     UI_DIR = File.join(ROOT, 'ui').freeze
     ICON_DIR = File.join(ROOT, 'icons').freeze
     UPDATE_MANIFEST = 'https://raw.githubusercontent.com/tuanboidoi29-ai/TKNT_TOOIL/main/updates/manifest.json'.freeze
-    CORE_VERSION = '1.1.1'.freeze
+    CORE_VERSION = '1.1.2'.freeze
     @commands ||= {}
     @handlers ||= {}
     @tools ||= {}
