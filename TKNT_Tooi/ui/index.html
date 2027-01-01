@@ -1,37 +1,29 @@
 <!doctype html>
 <html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>TKNT_Tooi</title><style>
+<title>TKNT_Tooi - Bộ công cụ</title><style>
 :root{font-family:Segoe UI,Arial,sans-serif;color:#eaf2f8;background:#111b25}
 *{box-sizing:border-box}body{margin:0;background:linear-gradient(140deg,#111b25,#203244);min-height:100vh}
 header{display:flex;align-items:center;gap:14px;padding:20px 24px;border-bottom:1px solid #3a5063;background:#172633}
 .logo{width:48px;height:48px;border-radius:12px;background:#29465d;display:grid;place-items:center;font-weight:800;color:#9de0ff}
-h1{font-size:21px;margin:0}small{color:#a4b8c7}main{padding:22px;max-width:1100px;margin:auto}
-.actions{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:22px}
+h1{font-size:21px;margin:0}small{color:#a4b8c7}main{padding:22px;max-width:1000px;margin:auto}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:18px}
 button{border:1px solid #466078;background:#294256;color:#f0f7fc;padding:10px 14px;border-radius:9px;cursor:pointer}
-button:hover{background:#365b78}.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px}
-.tool{min-height:132px;background:#1b2d3b;border:1px solid #3b5264;border-radius:13px;padding:16px;text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px}
-.tool img{width:42px;height:42px;object-fit:contain}.tool strong{font-size:14px}.tool span{font-size:11px;color:#9db1c0}
+button:hover{background:#365b78}.tool{background:#1b2d3b;border:1px solid #3b5264;border-radius:10px;padding:15px 18px;margin:10px 0}
+.tool strong{display:block;font-size:15px;margin-bottom:7px}.tool span{font-size:13px;color:#a9bdcb}
 .empty{padding:28px;color:#a4b8c7;border:1px dashed #466078;border-radius:12px;text-align:center}
 footer{padding:18px 24px;color:#8299aa;font-size:12px}
 </style></head><body>
-<header><div class="logo">TK</div><div><h1>TKNT_Tooi</h1><small>Bo cong cu SketchUp · Trung tam chuc nang</small></div></header>
+<header><div class="logo">TK</div><div><h1>TKNT_Tooi</h1><small>Danh sách chức năng và thông số cài đặt</small></div></header>
 <main><div class="actions"><button onclick="checkUpdate()">↻ Kiểm tra cập nhật</button></div>
-<section id="tools" class="grid"><div class="empty">Chưa có chức năng. Các công cụ mới sẽ xuất hiện tại đây.</div></section></main>
-<footer>TKNT_Tooi · HTML Dialog</footer>
+<section id="tools"><div class="empty">Chưa có chức năng.</div></section></main>
+<footer>Biểu tượng chạy công cụ nằm riêng trên thanh công cụ SketchUp.</footer>
 <script>
-window.TKNT={
- render(items){
-  const root=document.getElementById('tools');root.replaceChildren();
-  if(!items||!items.length){const e=document.createElement('div');e.className='empty';e.textContent='Chưa có chức năng. Hãy thêm module vào hệ thống.';root.appendChild(e);return;}
-  items.forEach(t=>{
-   const b=document.createElement('button');b.className='tool';b.type='button';
-   if(t.icon_data){const img=document.createElement('img');img.src=t.icon_data;img.alt='';b.appendChild(img);}
-   const name=document.createElement('strong');name.textContent=t.title;b.appendChild(name);
-   const cat=document.createElement('span');cat.textContent=t.category||'Chung';b.appendChild(cat);
-   b.title=t.tooltip||t.title;b.addEventListener('click',()=>{if(window.sketchup)sketchup.tknt_run_tool(t.id);});root.appendChild(b);
-  });
- }
-};
+window.TKNT={render(items){const root=document.getElementById('tools');root.replaceChildren();
+if(!items||!items.length){const e=document.createElement('div');e.className='empty';e.textContent='Chưa có chức năng.';root.appendChild(e);return;}
+items.forEach(t=>{const row=document.createElement('div');row.className='tool';
+const name=document.createElement('strong');name.textContent=t.title;row.appendChild(name);
+const setting=document.createElement('span');setting.textContent='Thông số: '+(t.settings||'Chưa khai báo');row.appendChild(setting);
+root.appendChild(row);});}};
 function checkUpdate(){if(window.sketchup)sketchup.tknt_update_check();}
 if(window.sketchup)sketchup.tknt_ready();
 </script></body></html>
