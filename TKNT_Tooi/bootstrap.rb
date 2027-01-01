@@ -14,7 +14,7 @@ module TKNT
     UI_DIR = File.join(ROOT, 'ui').freeze
     ICON_DIR = File.join(ROOT, 'icons').freeze
     UPDATE_MANIFEST = 'https://raw.githubusercontent.com/tuanboidoi29-ai/TKNT_TOOIL/main/updates/manifest.json'.freeze
-    CORE_VERSION = '1.0.0'.freeze
+    CORE_VERSION = '1.1.1'.freeze
     @commands ||= {}
     @handlers ||= {}
     @tools ||= {}
@@ -98,7 +98,7 @@ module TKNT
       def install_toolbar
         return if @toolbar_installed
         command = UI::Command.new('TKNT_Tooi') { open_home }
-        command.tooltip = 'Mo giao dien TKNT_Tooi'
+        command.tooltip = 'Mở giao diện TKNT_Tooi'
         icon = File.join(ICON_DIR, 'tknt_main.png')
         if File.file?(icon)
           command.small_icon = icon
@@ -125,7 +125,7 @@ module TKNT
       def check_updates(show_message = false)
         raw = fetch_bytes(UPDATE_MANIFEST)
         manifest = raw && JSON.parse(raw)
-        raise 'Manifest khong hop le' unless manifest.is_a?(Hash) && manifest['modules'].is_a?(Array)
+        raise 'Manifest không hợp lệ' unless manifest.is_a?(Hash) && manifest['modules'].is_a?(Array)
         changed = 0
         manifest['modules'].each do |item|
           next unless item.is_a?(Hash)
@@ -146,11 +146,11 @@ module TKNT
           log("Module update failed: #{e.message}")
         end
         reload_modules if changed.positive?
-        UI.messagebox(changed.positive? ? "Da cap nhat #{changed} module." : 'Khong co module moi.') if show_message
+        UI.messagebox(changed.positive? ? "Đã cập nhật #{changed} module." : "Không có module mới. Phiên bản lõi: #{CORE_VERSION}. Nếu cần nâng cấp hệ thống, hãy cài RBZ mới từ GitHub Releases.") if show_message
         changed.positive?
       rescue StandardError => e
         log("Update check failed: #{e.class}: #{e.message}")
-        UI.messagebox("Loi cap nhat: #{e.message}") if show_message
+        UI.messagebox("Lỗi cập nhật: #{e.message}") if show_message
         false
       end
 
