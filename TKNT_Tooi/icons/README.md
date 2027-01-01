@@ -1,3 +1,2 @@
 # Icons
-
-Đặt icon PNG 24x24/32x32 cho từng công cụ tại đây. Icon toolbar chính dùng tknt_main.png.
+Store per-tool PNG icons here. Main toolbar icon path: tknt_main.png. Add actual PNG assets before packaging the first RBZ.
