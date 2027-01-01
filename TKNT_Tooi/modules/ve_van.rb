@@ -157,9 +157,7 @@ module TKNT
       end
 
       def self.start
-        result = UI.inputbox(['Độ dày ván (mm):'], [DEFAULT_THICKNESS], 'Thiết lập Vẽ ván')
-        return unless result
-        thickness = result[0].to_f
+        thickness = Sketchup.read_default('TKNT_Tooi', 've_van.thickness', DEFAULT_THICKNESS).to_f
         unless thickness.positive?
           UI.messagebox('Độ dày phải lớn hơn 0 mm.')
           return
@@ -171,7 +169,7 @@ module TKNT
         icon: File.join(TKNT::Tooi::ICON_DIR, 'tknt_main.png'),
         tooltip: 'Vẽ ván; bắt điểm theo suy luận trục X/Y/Z',
         category: 'Thiết kế',
-        settings: 'Độ dày mặc định: 18 mm; có thể thay đổi khi khởi chạy công cụ.') { start }
+        settings: { 'thickness' => { 'label' => 'Độ dày ván (mm)', 'type' => 'number', 'default' => DEFAULT_THICKNESS, 'min' => 1, 'max' => 200 } }) { start }
     end
   end
 end
