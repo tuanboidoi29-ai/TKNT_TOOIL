@@ -16,11 +16,12 @@ jobs:
   package:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout main branch
-        uses: actions/checkout@v4
-        with:
-          ref: main
-          fetch-depth: 0
+      - name: Download source archive (SHA-256 Git repositories compatible)
+        run: |
+          curl -fL --retry 3 "https://codeload.github.com/tuanboidoi29-ai/TKNT_TOOIL/zip/refs/heads/main" -o source.zip
+          unzip -q source.zip
+          mv TKNT_TOOIL-main/* .
+          mv TKNT_TOOIL-main/.[!.]* . 2>/dev/null || true
       - name: Set up Ruby
         uses: ruby/setup-ruby@v1
         with:
