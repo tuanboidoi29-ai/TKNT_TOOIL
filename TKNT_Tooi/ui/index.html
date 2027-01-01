@@ -25,7 +25,7 @@ window.TKNT={
   if(!items||!items.length){const e=document.createElement('div');e.className='empty';e.textContent='Chưa có chức năng. Hãy thêm module vào hệ thống.';root.appendChild(e);return;}
   items.forEach(t=>{
    const b=document.createElement('button');b.className='tool';b.type='button';
-   if(t.icon){const img=document.createElement('img');img.src='file:///'+String(t.icon).replace(/\\/g,'/');img.alt='';b.appendChild(img);}
+   if(t.icon_data){const img=document.createElement('img');img.src=t.icon_data;img.alt='';b.appendChild(img);}
    const name=document.createElement('strong');name.textContent=t.title;b.appendChild(name);
    const cat=document.createElement('span');cat.textContent=t.category||'Chung';b.appendChild(cat);
    b.title=t.tooltip||t.title;b.addEventListener('click',()=>{if(window.sketchup)sketchup.tknt_run_tool(t.id);});root.appendChild(b);
