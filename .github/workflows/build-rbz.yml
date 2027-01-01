@@ -1,0 +1,37 @@
+name: Build TKNT_Tooi RBZ
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'TKNT_Tooi.rb'
+      - 'TKNT_Tooi/**'
+      - '.github/workflows/build-rbz.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check Ruby syntax
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ruby
+          ruby -c TKNT_Tooi.rb
+          ruby -c TKNT_Tooi/bootstrap.rb
+          find TKNT_Tooi/modules -name '*.rb' -print0 | xargs -0 -r -n1 ruby -c
+      - name: Build RBZ
+        run: |
+          mkdir -p dist
+          zip -r dist/TKNT_Tooi-1.0.0.rbz TKNT_Tooi.rb TKNT_Tooi
+          unzip -l dist/TKNT_Tooi-1.0.0.rbz
+      - name: Upload RBZ artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: TKNT_Tooi-RBZ
+          path: dist/TKNT_Tooi-1.0.0.rbz
+          if-no-files-found: error
