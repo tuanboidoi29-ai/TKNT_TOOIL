@@ -77,7 +77,13 @@ module TKNT
       end
 
       def tools_payload
-        JSON.generate(@tools.values)
+        payload = @tools.values.map do |tool|
+          settings = (tool['settings'] || {}).each_with_object({}) do |(key, definition), result|
+            result[key] = definition.merge('value' => Sketchup.read_default('TKNT_Tooi', "#{tool['id']}.#{key}", definition['default']))
+          end
+          tool.merge('settings' => settings)
+        end
+        JSON.generate(payload)
       end
 
       def refresh_home
