@@ -2,6 +2,7 @@
 require 'sketchup.rb'
 require 'json'
 require 'digest'
+require 'base64'
 require 'net/http'
 require 'uri'
 require 'fileutils'
@@ -15,6 +16,7 @@ module TKNT
     UPDATE_MANIFEST = 'https://raw.githubusercontent.com/tuanboidoi29-ai/TKNT_TOOIL/main/updates/manifest.json'.freeze
     CORE_VERSION = '1.0.0'.freeze
     @commands ||= {}
+    @handlers ||= {}
     @tools ||= {}
 
     class << self
@@ -27,13 +29,19 @@ module TKNT
       def register_tool(id:, title:, icon:, tooltip: nil, category: 'Chung', &block)
         key = id.to_s
         raise ArgumentError, 'Tool id is required' if key.empty?
-        command = UI::Command.new(title.to_s, &(block || proc {}))
+        raise ArgumentError, 'Tool handler block is required' unless block
+        command = UI::Command.new(title.to_s, &block)
         command.tooltip = tooltip || title.to_s
         command.status_bar_text = tooltip || title.to_s
         command.small_icon = icon if icon && File.file?(icon)
         command.large_icon = icon if icon && File.file?(icon)
         @commands[key] = command
-        @tools[key] = { 'id' => key, 'title' => title.to_s, 'icon' => icon.to_s,
+        @handlers[key] = block
+        icon_data = nil
+        if icon && File.file?(icon)
+          icon_data = "data:image/png;base64,#{Base64.strict_encode64(File.binread(icon))}"
+        end
+        @tools[key] = { 'id' => key, 'title' => title.to_s, 'icon_data' => icon_data,
                         'tooltip' => (tooltip || title).to_s, 'category' => category.to_s }
         refresh_home if @home_dialog && @home_dialog.visible?
         command
@@ -51,8 +59,11 @@ module TKNT
       end
 
       def run_tool(id)
-        command = @commands[id.to_s]
-        command ? command.call : log("Tool not found: #{id}")
+        handler = @handlers[id.to_s]
+        handler ? handler.call : log("Tool not found: #{id}")
+      rescue StandardError => e
+        log("Tool execution failed #{id}: #{e.class}: #{e.message}")
+        UI.messagebox("TKNT_Tooi: #{e.message}")
       end
 
       def load_modules
@@ -145,6 +156,7 @@ module TKNT
 
       def reload_modules
         @commands.clear
+        @handlers.clear
         @tools.clear
         load_modules
         refresh_home
