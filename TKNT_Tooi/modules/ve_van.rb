@@ -166,7 +166,7 @@ module TKNT
       end
 
       TKNT::Tooi.register_tool(id: 've_van', title: 'Vẽ ván',
-        icon: File.join(TKNT::Tooi::ICON_DIR, 'tknt_main.png'),
+        icon: File.join(TKNT::Tooi::ICON_DIR, 've_van.png'),
         tooltip: 'Vẽ ván; bắt điểm theo suy luận trục X/Y/Z',
         category: 'Thiết kế',
         settings: { 'thickness' => { 'label' => 'Độ dày ván (mm)', 'type' => 'number', 'default' => DEFAULT_THICKNESS, 'min' => 1, 'max' => 200 } }) { start }
